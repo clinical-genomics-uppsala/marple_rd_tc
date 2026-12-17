@@ -515,6 +515,27 @@ properties:
         type: string
         description: extra parameters
 
+  bcftools_annotate_prs:
+    type: object
+    description: >
+      configuration for bcftools annotate of the PRS marker VCF, run with the annotation module rule
+      bcftools_annotate_custom
+    properties:
+      benchmark_repeats:
+        type: integer
+        description: set number of times benchmark should be repeated
+      custom_command:
+        type: string
+        description: >
+          bcftools annotate options, used to set the ID column to chr:pos:ref:alt
+          (e.g. "-I '%CHROM:%POS:%REF:%ALT'")
+      extra:
+        type: string
+        description: extra parameters
+      output_type:
+        type: string
+        description: bcftools output type (default z, compressed VCF)
+
   bcftools_hardfilter_exomedepth:
     type: object
     description: configuration for bcftools hard filter of exomedepth calls
@@ -527,6 +548,18 @@ properties:
         description: extra parameters
     required:
       - exclude
+
+  bcftools_norm_prs:
+    type: object
+    description: >
+      configuration for bcftools norm of the PRS marker VCF, run with the snv_indels module rule bcftools_norm
+    properties:
+      benchmark_repeats:
+        type: integer
+        description: set number of times benchmark should be repeated
+      extra:
+        type: string
+        description: extra parameters, "-m +any" joins multi-allelic records as expected by bcprs
 
   bcftools_softfilter_melt:
     type: object
@@ -554,6 +587,19 @@ properties:
     required:
       - exclude
 
+  bcftools_view_prs:
+    type: object
+    description: >
+      configuration for bcftools view extraction of the PRS marker positions (bcprs.prs_regions) from the
+      genome VCF, run with the filtering module rule bcftools_view
+    properties:
+      benchmark_repeats:
+        type: integer
+        description: set number of times benchmark should be repeated
+      extra:
+        type: string
+        description: extra parameters for bcftools view
+
   bcftools_view_svdb:
     type: object
     description: configuration for bcftools view filter of SVDB merged VCF
@@ -561,6 +607,32 @@ properties:
       extra:
         type: string
         description: extra parameters for bcftools view
+
+  bcprs:
+    type: object
+    description: >
+      configuration for the polygenic risk score calculation, run with the biomarker module rule bcprs.
+      See the biomarker module for the remaining settings (no_proxy_dedup, r_compat, assume_hom_ref)
+    properties:
+      benchmark_repeats:
+        type: integer
+        description: set number of times benchmark should be repeated
+      container:
+        type: string
+        description: name or path to docker/singularity container
+      prs_regions:
+        type: string
+        description: >
+          tab separated file with chromosome and position of the PRS markers, used by bcftools view -R
+          to extract them from the genome VCF. Must be of the same genome build as score_file
+      score_file:
+        type: string
+        description: >
+          PRS score file, a 9-column CSV (Chr, Pos, Ref, Alt, RSID, Effect_Allele, Weight,
+          Effect_allele_frequency, MarkerStatus) with one row per marker
+    required:
+      - prs_regions
+      - score_file
 
 required:
   - samples
@@ -593,3 +665,4 @@ required:
   - bcftools_hardfilter_exomedepth
   - bcftools_softfilter_melt
   - bcftools_softfilter_scramble
+  - bcprs

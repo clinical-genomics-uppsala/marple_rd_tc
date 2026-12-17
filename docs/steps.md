@@ -125,6 +125,21 @@ Mobile elements (ALU, HERVK, LINE1, and SVA) are detected using two complementar
 Both tools' calls are filtered and merged with Exomedepth CNV calls using **[SVDB](https://github.com/J35P312/SVDB)** to produce a unified CNV/SV VCF file.
 
 ---
+## Polygenic risk score
+A polygenic risk score (PRS) for breast cancer (PRS313) is calculated from the genome VCF using the **Biomarker** module ([ReadTheDocs](https://hydra-genetics-biomarker.readthedocs.io/en/latest/) or [github](https://github.com/hydra-genetics/biomarker/tree/prs)), with the marker extraction steps taken from the **Filtering**, **SNV_indels** and **Annotation** modules.
+
+### Pipeline output files
+
+* `Results/{sample}/bcprs/{sample}.prs_detailed_scores.csv` - genotype and score for each PRS marker
+* `Results/{sample}/bcprs/{sample}.prs_total_scores.csv` - total PRS, number of missing markers and the sensitivity analysis of the missing markers
+
+### Marker extraction
+The PRS marker positions (`config[bcprs][prs_regions]`) are extracted from the genome VCF (DeepVariant gVCF after `fix_af.py`) with **[bcftools view](https://samtools.github.io/bcftools/bcftools.html#view)** `-R`. Multi-allelic records are joined with **[bcftools norm](https://samtools.github.io/bcftools/bcftools.html#norm)** `-m +any`, and the ID column is set to `chr:pos:ref:alt` with **[bcftools annotate](https://samtools.github.io/bcftools/bcftools.html#annotate)** `-I '%CHROM:%POS:%REF:%ALT'`.
+
+### PRS calculation
+The score is calculated by **bcprs**, a Python port of the PRS313 script `prs.Daniel.R`, using the score file `config[bcprs][score_file]`. Each genotype is multiplied by the marker weight and summed into a total score. Reference blocks in the gVCF that cover a marker are counted as reference calls, and multi-allelic sites and proxies are collapsed so that no weight is counted twice. Missing markers are counted and used to calculate the lowest and highest possible score and the expected score. The range file and the score file must be of the same genome build (GRCh38).
+
+---
 ## QC
 For quality control the **QC** module ([ReadTheDocs](https://hydra-genetics-qc.readthedocs.io/en/latest/) or [github](https://github.com/hydra-genetics/qc/tree/ca947b1)) is used and the results are summarized/aggregated into a MultiQC-report.
 

@@ -80,5 +80,7 @@ The following output files are located in `Results/`-folder:
 |`{sample}/mosaic/{sample}.mosaicforecast.DEL.predictions`| tsv | Candidate deletion variants and their predictions from MosaicForecast |
 |`{sample}/mosaic/{sample}.mosaicforecast.INS.predictions`| tsv | Candidate insertion variants and their predictions from MosaicForecast |
 |`{sample}/mosaic/{sample}.mosaicforecast.SNP.predictions`| tsv | Candidate SNP variants and their predictions from MosaicForecast |
+|`{sample}/bcprs/{sample}.prs_detailed_scores.csv`| csv | Genotype and polygenic risk score (PRS313) for each PRS marker |
+|`{sample}/bcprs/{sample}.prs_total_scores.csv`| csv | Total polygenic risk score (PRS313), number of missing markers and sensitivity analysis |
 |`{sequenceid}_config.yaml`| yaml | yaml config-file with programversion and extra settings used |
 |`{sequenceid}_config_exomedepth.yaml`| yaml | yaml config-file with which reference was used for ExomeDepth |

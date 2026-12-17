@@ -58,6 +58,42 @@ module annotation:
 use rule vep from annotation as annotation_vep
 
 
+use rule bcftools_annotate_custom from annotation as annotation_bcftools_annotate_prs with:
+    input:
+        vcf="snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.norm.vcf.gz",
+        tbi="snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.norm.vcf.gz.tbi",
+    output:
+        vcf=temp("snv_indels/deepvariant/{sample}_{type}.g.fix_af.bcprs.vcf.gz"),
+    params:
+        custom_command=config.get("bcftools_annotate_prs", {}).get("custom_command", ""),
+        output_type=config.get("bcftools_annotate_prs", {}).get("output_type", "z"),
+        extra=config.get("bcftools_annotate_prs", {}).get("extra", ""),
+    log:
+        "snv_indels/deepvariant/{sample}_{type}.g.fix_af.bcprs.vcf.gz.log",
+    benchmark:
+        repeat(
+            "snv_indels/deepvariant/{sample}_{type}.g.fix_af.bcprs.vcf.gz.benchmark.tsv",
+            config.get("bcftools_annotate_prs", {}).get("benchmark_repeats", 1),
+        )
+    message:
+        "{rule}: set marker IDs (chr:pos:ref:alt) in {input.vcf} for PRS calculation"
+
+
+module biomarker:
+    snakefile:
+        get_module_snakefile(
+            config,
+            "hydra-genetics/biomarker",
+            path="workflow/Snakefile",
+            tag=config["modules"]["biomarker"],
+        )
+    config:
+        config
+
+
+use rule bcprs from biomarker as biomarker_bcprs
+
+
 module cnv_sv:
     snakefile:
         get_module_snakefile(
@@ -211,6 +247,26 @@ use rule bcftools_view from filtering as filtering_bcftools_view_svdb with:
         )
 
 
+use rule bcftools_view from filtering as filtering_bcftools_view_prs with:
+    input:
+        vcf="snv_indels/deepvariant/{sample}_{type}.g.fix_af.vcf.gz",
+        tbi="snv_indels/deepvariant/{sample}_{type}.g.fix_af.vcf.gz.tbi",
+        regions=config.get("bcprs", {}).get("prs_regions", ""),
+    output:
+        vcf=temp("snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.vcf.gz"),
+    params:
+        extra=config.get("bcftools_view_prs", {}).get("extra", ""),
+    log:
+        "snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.vcf.gz.log",
+    benchmark:
+        repeat(
+            "snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.vcf.gz.benchmark.tsv",
+            config.get("bcftools_view_prs", {}).get("benchmark_repeats", 1),
+        )
+    message:
+        "{rule}: extract the PRS marker positions in {input.regions} from {input.vcf}"
+
+
 module prealignment:
     snakefile:
         get_module_snakefile(
@@ -306,6 +362,25 @@ module snv_indels:
 
 
 use rule * from snv_indels as snv_indels_*
+
+
+use rule bcftools_norm from snv_indels as snv_indels_bcftools_norm_prs with:
+    input:
+        vcf="snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.vcf.gz",
+        ref=config.get("reference", {}).get("fasta", ""),
+    output:
+        vcf=temp("snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.norm.vcf.gz"),
+    params:
+        extra=config.get("bcftools_norm_prs", {}).get("extra", ""),
+    log:
+        "snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.norm.vcf.gz.log",
+    benchmark:
+        repeat(
+            "snv_indels/deepvariant/{sample}_{type}.g.fix_af.prs_regions.norm.vcf.gz.benchmark.tsv",
+            config.get("bcftools_norm_prs", {}).get("benchmark_repeats", 1),
+        )
+    message:
+        "{rule}: join multi-allelic records in {input.vcf}"
 
 
 use rule deepmosaic_draw from snv_indels as snv_indels_deepmosaic_draw with:

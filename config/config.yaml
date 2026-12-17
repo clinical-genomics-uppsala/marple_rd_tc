@@ -8,13 +8,14 @@ default_container: "docker://hydragenetics/common:3.1.1"
 
 modules:
   alignment: "v0.7.0"
-  annotation: "v1.2.0"
+  annotation: "bcftools_anotate_custom"
+  biomarker: "prs"
   cnv_sv: "v3.2.1"
   compression: "v2.1.0"
   filtering: "v1.1.0"
   prealignment: "v1.4.0"
   qc: "v0.6.0"
-  snv_indels: "v2.0.0"
+  snv_indels: "v2.1.0"
 
 reference:
   annovar: "/data/ref_data/annovar/2025Feb18/"
@@ -35,6 +36,19 @@ trimmer_software: fastp_pe
 
 bcftools_view_deepsomatic:
   extra: "--exclude 'QUAL<1 | FORMAT/DP<10 | FORMAT/GQ<2 | FORMAT/VAF>0.4 && FORMAT/VAF<0.6 | FORMAT/VAF<0.01 | FORMAT/VAF>0.99' " # remove gnomad of some AF threshold? -T ^/projects/wp3/nobackup/Workspace/mosaic/hardregNgnomad_hg38.bed
+
+# PRS calculation: bcftools view -R prs_regions -> bcftools norm -m +any -> bcftools annotate -I -> bcprs
+bcftools_annotate_prs:
+  custom_command: "-I '%CHROM:%POS:%REF:%ALT'"
+
+bcftools_norm_prs:
+  extra: "-m +any"
+
+bcprs:
+  container: "docker://python:3.9.7-slim"
+  # GRCh38, the range file and the score file must be of the same genome build
+  prs_regions: "/beegfs-storage/data/ref_data/wp3/bcprs/snps_ranges.tdf.b38"
+  score_file: "/beegfs-storage/data/ref_data/wp3/bcprs/score_file.PRS313.220419.b38.csv"
 
 bwa_mem:
   container: "docker://hydragenetics/bwa_mem:0.7.17"

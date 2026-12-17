@@ -24,6 +24,10 @@ bwa_mem:
   sa: "reference/ref.fasta.sa"
 
 
+bcprs:
+  prs_regions: "reference/snps_ranges.tdf.b38"
+  score_file: "reference/score_file.PRS313.220419.b38.csv"
+
 exomedepth_call:
   bedfile: "reference/design.bed"
   exonsfile: "reference/exons.txt"
