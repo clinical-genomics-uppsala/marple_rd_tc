@@ -46,7 +46,6 @@ bcftools_norm_prs:
 
 bcprs:
   container: "docker://python:3.9.7-slim"
-  # GRCh38, the range file and the score file must be of the same genome build
   prs_regions: "/beegfs-storage/data/ref_data/wp3/bcprs/snps_ranges.tdf.b38"
   score_file: "/beegfs-storage/data/ref_data/wp3/bcprs/score_file.PRS313.220419.b38.csv"
 

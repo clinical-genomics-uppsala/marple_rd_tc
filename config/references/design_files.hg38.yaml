@@ -26,3 +26,13 @@
       path: marple/TwistCancer_Probes_merged_ok_combined_Uppsala_InheritedCancer_v5_SR_TE-96855960_hg38_pgrs_snps.bed
       type: file
       url: file:/projects/wp3/nobackup/TwistCancer/Bedfiles/TwistCancer_Probes_merged_ok_combined_Uppsala_InheritedCancer_v5_SR_TE-96855960_hg38_pgrs_snps.bed
+    pgrs_regions:
+      checksum: 3b62b4afeeeec1b28af05ae254b3e8b1
+      path: bcprs/snps_ranges.tdf.b38
+      type: file
+      url: file:/beegfs-storage/data/ref_data/wp3/bcprs/snps_ranges.tdf.b38
+    pgrs_score_file:
+      checksum: ba63e7c6278633342aa6263a21f7e735
+      path: bcprs/score_file.PRS313.220419.b38.csv
+      type: file
+      url: file:/beegfs-storage/data/ref_data/wp3/bcprs/score_file.PRS313.220419.b38.csv
